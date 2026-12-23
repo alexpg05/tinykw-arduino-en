@@ -19,7 +19,7 @@ const int PIN_SD  = D4;
 
 // Keyword encodings can be retrieved from https://tinykw.com/encoder
 // "hello world" (English)
-const uint8_t KW_HELLO_WORLD[48] = {
+const uint8_t KEYWORD[48] = {
   0x11, 0xb4, 0x15, 0xc0, 0x54, 0xb6, 0xcc, 0x22,
   0xc5, 0xb6, 0xd6, 0x2e, 0x7a, 0xe3, 0xb9, 0x75,
   0xf6, 0xb6, 0xbc, 0x70, 0xf7, 0x29, 0x3b, 0x14,
@@ -28,17 +28,20 @@ const uint8_t KW_HELLO_WORLD[48] = {
   0x2a, 0xe2, 0x7c, 0x39, 0xfa, 0x9e, 0x5a, 0x92
 };
 
+// 0-255: higher = fewer false detections, lower = fewer missed detections
+// It is recommended to start mid-range at 128.
+const uint8_t DETECTION_THRESHOLD = 128;
+
 I2SClass i2s;
 static tkw_context ctx;
 
 int32_t rawSamples[TKW_AUDIO_FRAME_SIZE];
 int16_t samples[TKW_AUDIO_FRAME_SIZE];
 
-volatile int detectedId = -1;
-
-// called when keyword is detected
+// Callback called when keyword is detected.
 void onDetection(uint8_t id, void* userCtx) {
-  detectedId = id;
+  Serial.println("hello world detected!");
+  digitalWrite(LED_BUILTIN, !digitalRead(LED_BUILTIN));  // toggle the LED
 }
 
 void setup() {
@@ -53,7 +56,7 @@ void setup() {
 
   tkw_init(&ctx);
   uint8_t id;
-  tkw_status status = tkw_add_keyword(KW_HELLO_WORLD, 128, &id, &ctx);
+  tkw_status status = tkw_add_keyword(KEYWORD, DETECTION_THRESHOLD, &id, &ctx);
   if (status != TKW_OK) {
     Serial.printf("tkw_add_keyword: %s\n", tkw_status_string(status));
     while (true) {}
@@ -63,6 +66,7 @@ void setup() {
   Serial.println("Say \"hello world\"");
 }
 
+// Audio must be read every 30 ms so blocking the loop should be avoided (no delay())
 void loop() {
   // read one 30 ms frame (480 samples at 16 kHz)
   i2s.readBytes((char*)rawSamples, sizeof(rawSamples));
@@ -72,13 +76,6 @@ void loop() {
     samples[i] = rawSamples[i] >> 16;
   }
 
+  // will call onDetection() when a keyword is detected
   tkw_process_frame(samples, TKW_AUDIO_FRAME_SIZE, &ctx);
-
-  if (detectedId >= 0) {
-    Serial.println("hello world detected!");
-    digitalWrite(LED_BUILTIN, HIGH);
-    delay(500);
-    digitalWrite(LED_BUILTIN, LOW);
-    detectedId = -1;
-  }
 }
