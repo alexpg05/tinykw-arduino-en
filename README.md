@@ -1,6 +1,6 @@
 # TinyKW_EN for Arduino
 
-Lightweight wake word detection and keyword spotting for ESP32-S3.
+Wake word detection and keyword spotting for ESP32-S3.
 
 ## Requirements
 
@@ -8,7 +8,7 @@ Lightweight wake word detection and keyword spotting for ESP32-S3.
 - The **esp32 by Espressif Systems** core, version 3.x or later (Boards Manager)
 - An I2S microphone (e.g. INMP441)
 
-This library includes the English model. Other languages are published as separate libraries (TinyKW_FR, ...): install only one.
+This library includes the English model.
 
 ## Installation
 
