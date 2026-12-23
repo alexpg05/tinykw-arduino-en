@@ -39,7 +39,14 @@ void loop() {
 }
 ```
 
-See **File → Examples → TinyKW_EN → MicrophoneKeyword** for a full example with an I2S microphone.
+## Example
+
+**File → Examples → TinyKW_EN → MicrophoneKeyword** detects "hello world" from an I2S microphone and blinks the LED.
+
+Wiring for the example on an Arduino Nano ESP32:
+
+![Wiring](extras/arduino_nano_esp32_tinykw.jpeg)
+
 
 ## License
 
